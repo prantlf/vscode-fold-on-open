@@ -1,10 +1,15 @@
 # Fold on Open for Visual Studio Code
 
-[<img src=https://raw.githubusercontent.com/prantlf/vscode-fold-on-open/master/src/logo.png height=20 alt=Logo>][from the marketplace]
+<img src=src/logo.png height=20 alt=Logo>
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Build Status](https://github.com/prantlf/vscode-fold-on-open/workflows/Test/badge.svg)](https://github.com/prantlf/vscode-fold-on-open/actions)
+[![Build Status](https://github.com/yimdev/vscode-auto-fold/workflows/Test/badge.svg)](https://github.com/yimdev/vscode-auto-fold/actions)
 
 Folds comments or other targets in code files automatically when you open them in [Visual Studio Code].
+
+It can also create and fold manual ranges for configured `#region <mark>` /
+`#endregion` pairs at any nesting depth. This is useful for hiding unimportant
+branches while reading long functions, even when the language does not provide
+native region folding.
 
 > Tip: If your code includes long JSDoc comments for generating the project documentation, you can fold them automatically when opening a file, so that you will be able to focus on the code and work more efficiently:
 
@@ -14,7 +19,7 @@ Folds comments or other targets in code files automatically when you open them i
 
 ## Installation
 
-Install this extension to your Visual Studio Code [from the marketplace], or download a specific version of a [released package] and install it from the file.
+Download a specific version from [GitHub Releases] and install the VSIX file in Visual Studio Code.
 
 ## Configuration
 
@@ -75,7 +80,7 @@ The comment prefix depends on the language; the marker itself is
 for properly nested marker pairs, so this works even if the language's own
 folding provider does not recognize region markers.
 
-Additionally, you can decide to save the settings globally to User settings, or locally to Workspace or Project Folder settings. If you want to switch your settings independently on those locations, you can have a look at the [Profile Switcher]. Read also about [settings scopes in VS Code].
+Additionally, you can save the settings globally to User settings, or locally to Workspace or Project Folder settings. Read more about [settings scopes in VS Code].
 
 ## Troubleshooting
 
@@ -89,13 +94,13 @@ If the JSDoc comments are not folded, you can try disabling the [syntax-aware fo
 
 Copyright (c) 2020 Ferdinand Prantl
 
+Copyright (c) 2026 yimdev
+
 Licensed under the MIT license.
 
 The logo was based on an [original icon](https://icon-icons.com/icon/fold/106402) published among [Octicons by GitHub](https://icon-icons.com/pack/Octicons/1524) under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license. Thank you!
 
 [Visual Studio Code]: https://code.visualstudio.com/
-[from the marketplace]: https://marketplace.visualstudio.com/items?itemName=prantlf.fold-on-open
-[released package]: https://github.com/prantlf/vscode-fold-on-open/releases
+[GitHub Releases]: https://github.com/yimdev/vscode-auto-fold/releases
 [syntax-aware folding]: https://code.visualstudio.com/updates/v1_24#_syntax-aware-folding-enabled-by-default-for-jsts
-[Profile Switcher]: https://marketplace.visualstudio.com/items?itemName=aaronpowell.vscode-profile-switcher&WT.mc_id=javascript-11196-aapowell
 [settings scopes in VS Code]: https://code.visualstudio.com/docs/getstarted/settings

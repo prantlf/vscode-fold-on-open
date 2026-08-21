@@ -4,14 +4,14 @@
   "description": "Folds comments or other targets in code files automatically when you open them.",
   "version": "1.2.0",
   "icon": "src/logo.png",
-  "author": "Ferdinand Prantl <prantlf@gmail.com> (http://prantl.tk/)",
+  "author": "yimdev <5779256+yimdev@users.noreply.github.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prantlf/vscode-fold-on-open.git"
+    "url": "https://github.com/yimdev/vscode-auto-fold.git"
   },
-  "homepage": "https://github.com/prantlf/vscode-fold-on-open#readme",
-  "bugs": "https://github.com/prantlf/vscode-fold-on-open/issues",
+  "homepage": "https://github.com/yimdev/vscode-auto-fold#readme",
+  "bugs": "https://github.com/yimdev/vscode-auto-fold/issues",
   "keywords": [
     "vscode-extension",
     "fold-comments",
@@ -19,7 +19,7 @@
     "comments",
     "vscode"
   ],
-  "publisher": "prantlf",
+  "publisher": "yimdev",
   "engines": {
     "vscode": "^1.70.0"
   },
