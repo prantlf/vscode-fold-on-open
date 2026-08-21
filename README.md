@@ -19,7 +19,16 @@ native region folding.
 
 ## Installation
 
-Download a specific version from [GitHub Releases] and install the VSIX file in Visual Studio Code.
+Released versions can be downloaded from [GitHub Releases]. To build the current
+source locally, run:
+
+```sh
+npm ci
+npx @vscode/vsce package
+```
+
+Then run **Extensions: Install from VSIX...** in Visual Studio Code and select
+the generated `.vsix` file.
 
 ## Configuration
 
