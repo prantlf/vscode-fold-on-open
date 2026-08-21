@@ -23,6 +23,7 @@ This extension contributes the following settings. The names have to be prefixed
 | Name | Description | Type | Default value | Valid values |
 | ---- | ----------- | ---- | ------------- | ------------ |
 | `targets` | Targets to fold when a file is opened. Leave it empty to disable the automatic folding. | `string[]` | `[]` | `All`, `AllBlockComments`, `AllMarkerRegions`, `Level1`, `Level2`, `Level3`, `Level4`, `Level5`, `Level6`, `Level7`, `Recursively` |
+| `regionMarks` | Exact, case-sensitive marks of `#region` blocks to fold when a file is opened. Regions are folded at every nesting depth. | `string[]` | `[]` | non-empty strings |
 | `enableFiles` | Enables the automatic folding for the specified file patterns only. All file patterns are enabled enabled by default. | `string[]` | `["**/*"]` | patterns known from `files.exclude`, e.g. |
 | `disableFiles` | Disables the automatic folding for the specified file patterns. No file patterns are disabled by default. | `string[]` | `[]` | patterns known from `files.exclude`, e.g. |
 
@@ -48,6 +49,31 @@ or scoped for a particular language:
     "foldOnOpen.enableFiles": ["src/**/*.js"]
 }
 ```
+
+To fold only code branches marked as unimportant, including regions nested in
+other regions or code blocks, configure one or more region marks:
+
+```jsonc
+"foldOnOpen.regionMarks": ["details"]
+```
+
+Then add matching regions wherever you want them folded on open:
+
+```js
+function longFunction() {
+  if (commonCase) {
+    // #region details
+    handleUnimportantDetails()
+    // #endregion
+  }
+}
+```
+
+The text following `#region` must exactly match one of the configured marks.
+The comment prefix depends on the language; the marker itself is
+`#region <mark>` / `#endregion`. The extension creates manual folding ranges
+for properly nested marker pairs, so this works even if the language's own
+folding provider does not recognize region markers.
 
 Additionally, you can decide to save the settings globally to User settings, or locally to Workspace or Project Folder settings. If you want to switch your settings independently on those locations, you can have a look at the [Profile Switcher]. Read also about [settings scopes in VS Code].
 

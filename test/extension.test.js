@@ -10,13 +10,28 @@ const vscode = {
     vscode.workspace.textDocuments = document ? [document] : []
     vscode.window.activeTextEditor = null
     vscode.commands.executedIds = []
+    vscode.commands.executedArguments = []
+    vscode.commands.executedSelections = []
     activate(vscode.context)
   },
-  openFile() {
-    const document = { uri: { fsPath: 'root/test.js' } }
+  openFile(text = '', path = 'root/test.js') {
+    const lines = text.split(/\r?\n/)
+    const document = {
+      uri: { fsPath: path },
+      lineCount: lines.length,
+      lineAt(line) { return { text: lines[line] } }
+    }
+    const editor = {
+      document,
+      selections: [new vscode.Selection(0, 0, 0, 0)]
+    }
+    Object.defineProperty(editor, 'selection', {
+      get() { return this.selections[0] },
+      set(selection) { this.selections = [selection] }
+    })
     vscode.workspace.textDocuments = [document]
-    vscode.window.activeTextEditor = { document }
-    vscode.window.editorsChangedListeners[0]([{}])
+    vscode.window.activeTextEditor = editor
+    return vscode.window.editorsChangedListeners[0]([{}])
   },
   activateDocument() {
     vscode.window.activeTextEditor = { document: vscode.workspace.textDocuments[0] }
@@ -45,7 +60,24 @@ const vscode = {
   },
   commands: {
     executedIds: [],
-    executeCommand(id) { this.executedIds.push(id) }
+    executedArguments: [],
+    executedSelections: [],
+    executeCommand(id, argument) {
+      this.executedIds.push(id)
+      this.executedArguments.push(argument)
+      const { activeTextEditor } = vscode.window
+      this.executedSelections.push(activeTextEditor &&
+        activeTextEditor.selections.map(({ start, end }) => ({
+          start: start.line, end: end.line
+        })))
+      return Promise.resolve()
+    }
+  },
+  Selection: class Selection {
+    constructor(startLine, startCharacter, endLine, endCharacter) {
+      this.start = { line: startLine, character: startCharacter }
+      this.end = { line: endLine, character: endCharacter }
+    }
   }
 }
 mock('vscode', vscode)
@@ -63,6 +95,19 @@ test('registers a listener for text editor activation', assert => {
   assert.equal(vscode.window.editorsChangedListeners.length, 1)
   assert.equal(vscode.context.subscriptions.length, 1)
   assert.equal(vscode.context.subscriptions[0], vscode.window.editorsChangedListeners[0])
+  assert.end()
+})
+
+test('does not fold an unclosed marked region', async assert => {
+  vscode.launch()
+  vscode.workspace.settings = { regionMarks: ['details'] }
+  await vscode.openFile([
+    'function example() {',
+    '  // #region details',
+    '  work()',
+    '}'
+  ].join('\n'))
+  assert.deepEqual(vscode.commands.executedIds, [])
   assert.end()
 })
 
@@ -139,6 +184,89 @@ test('folds with no enabled and disabled patterns', assert => {
   vscode.openFile()
   assert.equal(vscode.commands.executedIds.length, 1)
   assert.equal(vscode.commands.executedIds[0], 'editor.foldAllBlockComments')
+  assert.end()
+})
+
+test('folds a region whose mark is configured', async assert => {
+  vscode.launch()
+  vscode.workspace.settings = { regionMarks: ['details'] }
+  await vscode.openFile([
+    'function example() {',
+    '  // #region details',
+    '  work()',
+    '  // #endregion',
+    '}'
+  ].join('\n'))
+  assert.deepEqual(vscode.commands.executedIds,
+    ['editor.createFoldingRangeFromSelection'])
+  assert.deepEqual(vscode.commands.executedSelections,
+    [[{ start: 1, end: 3 }]])
+  assert.deepEqual(vscode.window.activeTextEditor.selections,
+    [new vscode.Selection(0, 0, 0, 0)])
+  assert.end()
+})
+
+test('folds matching regions at every nesting depth', async assert => {
+  vscode.launch()
+  vscode.workspace.settings = { regionMarks: ['details'] }
+  await vscode.openFile([
+    '// #region details',
+    'if (first) {',
+    '  // #region other',
+    '  if (second) {',
+    '    // #region details',
+    '    work()',
+    '    // #endregion',
+    '  }',
+    '  // #endregion',
+    '}',
+    '// #endregion'
+  ].join('\n'))
+  assert.deepEqual(vscode.commands.executedIds, [
+    'editor.createFoldingRangeFromSelection',
+    'editor.createFoldingRangeFromSelection'
+  ])
+  assert.deepEqual(vscode.commands.executedSelections, [
+    [{ start: 4, end: 6 }],
+    [{ start: 0, end: 10 }]
+  ])
+  assert.end()
+})
+
+test('rejects an empty region mark', assert => {
+  vscode.launch()
+  vscode.workspace.settings = { regionMarks: [''] }
+  try {
+    vscode.openFile('// #region\n// #endregion')
+    assert.fail()
+  } catch {
+    assert.pass()
+    assert.end()
+  }
+})
+
+test('does not fold unnamed or differently marked regions', async assert => {
+  vscode.launch()
+  vscode.workspace.settings = { regionMarks: ['details'] }
+  await vscode.openFile([
+    '// #region',
+    '// #endregion',
+    '// #region other',
+    '// #endregion'
+  ].join('\n'))
+  assert.deepEqual(vscode.commands.executedIds, [])
+  assert.end()
+})
+
+test('folds marked regions before broader folding targets', async assert => {
+  vscode.launch()
+  vscode.workspace.settings = {
+    targets: ['AllMarkerRegions'], regionMarks: ['details']
+  }
+  await vscode.openFile('// #region details\n// #endregion')
+  assert.deepEqual(vscode.commands.executedIds, [
+    'editor.createFoldingRangeFromSelection', 'editor.foldAllMarkerRegions'
+  ])
   assert.end()
 })
 

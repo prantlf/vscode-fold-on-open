@@ -2,7 +2,7 @@
   "name": "fold-on-open",
   "displayName": "Fold on Open",
   "description": "Folds comments or other targets in code files automatically when you open them.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "icon": "src/logo.png",
   "author": "Ferdinand Prantl <prantlf@gmail.com> (http://prantl.tk/)",
   "license": "MIT",
@@ -21,7 +21,7 @@
   ],
   "publisher": "prantlf",
   "engines": {
-    "vscode": "^1.51.0"
+    "vscode": "^1.70.0"
   },
   "categories": [
     "Other"
@@ -54,6 +54,17 @@
               "Level7",
               "Recursively"
             ]
+          },
+          "default": [],
+          "scope": "language-overridable"
+        },
+        "foldOnOpen.regionMarks": {
+          "description": "Marks of #region blocks to fold when a file is opened. Matching is exact and case-sensitive. Leave it empty to disable marked-region folding.",
+          "type": "array",
+          "items": {
+            "description": "The text after #region that identifies a block to fold.",
+            "type": "string",
+            "minLength": 1
           },
           "default": [],
           "scope": "language-overridable"
