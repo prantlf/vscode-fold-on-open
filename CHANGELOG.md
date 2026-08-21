@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.2.0
+## 0.1.0
 
 * Add `foldOnOpen.regionMarks` to create and fold matching manual `#region` ranges at every nesting depth, including in languages without native region folding.
+
+## Upstream history
 
 ## 1.1.0
 

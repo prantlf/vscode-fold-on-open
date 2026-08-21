@@ -1,6 +1,6 @@
 # Fold on Open for Visual Studio Code
 
-<img src=src/logo.png height=20 alt=Logo>
+<img src=https://raw.githubusercontent.com/yimdev/vscode-auto-fold/master/src/logo.png height=20 alt=Logo>
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Build Status](https://github.com/yimdev/vscode-auto-fold/workflows/Test/badge.svg)](https://github.com/yimdev/vscode-auto-fold/actions)
 

@@ -1,8 +1,8 @@
 {
-  "name": "fold-on-open",
+  "name": "vscode-auto-fold",
   "displayName": "Fold on Open",
   "description": "Folds comments or other targets in code files automatically when you open them.",
-  "version": "1.2.0",
+  "version": "0.1.0",
   "icon": "src/logo.png",
   "author": "yimdev <5779256+yimdev@users.noreply.github.com>",
   "license": "MIT",
